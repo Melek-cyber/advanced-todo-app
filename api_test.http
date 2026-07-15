@@ -1,0 +1,102 @@
+@baseUrl = http://localhost:5000/api/v1
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJiMDZlMmZkYi05NjU2LTRkN2EtYTgxYi1hZDY3Zjk0MTdhMDkiLCJpYXQiOjE3ODM5NzA0NzQsImV4cCI6MTc4NDU3NTI3NH0.s_DjZb4LaVg-w7kFwaHUQ3REvsV3-wFzQCxZtKS1QFc
+### 1. KULLANICI KAYIT (SIGNUP)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "Melek Ebrar",
+  "email": "melek2@example.com",
+  "password": "Password123"
+}
+
+###
+
+### 2. KULLANICI GİRİŞİ (LOGIN)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "melek2@example.com",
+  "password": "Password123"
+}
+
+### 3. GELİŞMİŞ GÖREV EKLEME (CREATE)
+POST {{baseUrl}}/todos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Veri Yapıları Sınavına Çalış",
+  "description": "Ağaçlar ve Grafik yapılarını tekrar etmeyi unutma.",
+  "status": "Yapılıyor",
+  "priority": "Kritik",
+  "startDate": "2026-07-13",
+  "dueDate": "2026-07-20",
+  "reminderTime": "14:00",
+  "tags": "ders, üniversite, sınav",
+  "tagColor": "#e74c3c",
+  "folderName": "Okul",
+  "metadata": {
+    "professor": "Ahmet Hoca",
+    "referenceUrl": "https://example.com/lecture-notes",
+    "difficulty": "Zor"
+  },
+  "subtasks": [
+    { "title": "Binary Search Tree kodunu yaz" },
+    { "title": "AVL Tree rotasyonlarına göz at" }
+  ]
+}
+
+###
+
+### 4. GÖREVLERİ İLERLEME YÜZDESİYLE LİSTELEME (READ)
+# Bu adımı çalıştırınca dönen görev listesinden "id" değerini alıp aşağıdaki güncelleme/silme adımlarına yazılabilinir.
+GET {{baseUrl}}/todos
+Authorization: Bearer {{token}}
+
+###
+
+### 5. GELİŞMİŞ GÖREV GÜNCELLEME (UPDATE)
+# Sonundaki ID'yi listelemeden (4. adım) gelen  ID ile değiştirilir.
+PUT {{baseUrl}}/todos/77c31eb1-1fe5-4fb3-964e-f6fb23cab21d
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Veri Yapıları Sınavına Çalış",
+  "description": "Ağaçlar ve Grafik yapılarını tekrar ettim, rotasyonlar tamam.",
+  "status": "Tamamlandı",
+  "priority": "Kritik",
+  "startDate": "2026-07-13",
+  "dueDate": "2026-07-20",
+  "reminderTime": "14:00",
+  "tags": "ders, üniversite, sınav",
+  "tagColor": "#2ecc71",
+  "folderName": "Okul",
+  "metadata": {
+    "professor": "Ahmet Hoca",
+    "referenceUrl": "https://example.com/lecture-notes",
+    "difficulty": "Zor",
+    "grade": "Beklenen AA"
+  }
+}
+
+###
+
+### 6. GÖREV SİLME (DELETE)
+# Sonundaki ID'yi silmek istediğin görevin ID'siyle değiştirilir
+DELETE {{baseUrl}}/todos/77c31eb1-1fe5-4fb3-964e-f6fb23cab21d
+Authorization: Bearer {{token}}
+
+### 7. PROFİL RESMİ YÜKLEME (UPLOAD IMAGE)
+POST {{baseUrl}}/auth/profile-image
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="profileImage"; filename="test_avatar.jpg"
+Content-Type: image/jpeg
+
+< ./test_avatar.jpeg
+--boundary--

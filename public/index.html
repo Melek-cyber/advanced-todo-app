@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>PlannerPro - Gelişmiş Görev Yönetimi</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css"
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      background: radial-gradient(
+        circle at top right,
+        #1e1b4b 0%,
+        #0f172a 60%,
+        #020617 100%
+      );
+      min-height: 100vh;
+    }
+
+    .drag-over {
+      background-color: rgba(99, 102, 241, 0.1) !important;
+      border: 2px dashed rgb(99, 102, 241) !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4f46e5;
+    }
+
+    .view-button.active {
+      background: rgb(79 70 229);
+      color: white;
+      border-color: rgb(99 102 241);
+    }
+
+    .fc {
+      color: #cbd5e1;
+    }
+
+    .fc .fc-toolbar-title {
+      color: white;
+      font-size: 1.1rem;
+    }
+
+    .fc .fc-button {
+      background: #4f46e5;
+      border-color: #6366f1;
+    }
+
+    .fc .fc-button:hover {
+      background: #6366f1;
+    }
+
+    .fc-theme-standard td,
+    .fc-theme-standard th,
+    .fc-theme-standard .fc-scrollgrid {
+      border-color: #334155;
+    }
+
+    .fc .fc-daygrid-day-number,
+    .fc .fc-col-header-cell-cushion {
+      color: #cbd5e1;
+    }
+
+    .fc .fc-day-today {
+      background: rgba(79, 70, 229, 0.12) !important;
+    }
+  </style>
+</head>
+
+<body class="text-slate-200 antialiased">
+
+  <div
+    id="auth-container"
+    class="flex items-center justify-center min-h-screen px-4"
+  >
+    <div
+      class="bg-slate-900/50 backdrop-blur-xl p-8 md:p-10 rounded-3xl shadow-2xl border border-indigo-500/10 w-full max-w-md"
+    >
+      <div class="text-center mb-8">
+        <div
+          class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-indigo-600/10 text-indigo-500 mb-4 text-4xl border border-indigo-500/20"
+        >
+          <i class="fa-solid fa-list-check"></i>
+        </div>
+
+        <h2 class="text-3xl font-extrabold text-white tracking-tight">
+          PLANNER<span class="text-indigo-500">PRO</span>
+        </h2>
+
+        <p
+          class="text-slate-400 text-sm mt-2"
+          id="auth-subtitle"
+        >
+          Gelişmiş Görev ve Proje Yönetim Portalı
+        </p>
+      </div>
+
+      <form id="auth-form" class="space-y-5">
+        <div id="username-group" class="hidden">
+          <label
+            class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2"
+          >
+            Kullanıcı Adı
+          </label>
+
+          <div class="relative">
+            <span
+              class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500"
+            >
+              <i class="fa-solid fa-user"></i>
+            </span>
+
+            <input
+              type="text"
+              id="auth-username"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-indigo-500"
+              placeholder="Kullanıcı adınız"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label
+            class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2"
+          >
+            E-Posta
+          </label>
+
+          <div class="relative">
+            <span
+              class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500"
+            >
+              <i class="fa-solid fa-envelope"></i>
+            </span>
+
+            <input
+              type="email"
+              id="auth-email"
+              required
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-indigo-500"
+              placeholder="ornek@mail.com"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label
+            class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2"
+          >
+            Şifre
+          </label>
+
+          <div class="relative">
+            <span
+              class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500"
+            >
+              <i class="fa-solid fa-lock"></i>
+            </span>
+
+            <input
+              type="password"
+              id="auth-password"
+              required
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-indigo-500"
+              placeholder="••••••••"
+            >
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="auth-submit-btn"
+          class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-indigo-500/20"
+        >
+          Giriş Yap
+        </button>
+      </form>
+
+      <div class="mt-6 text-center text-sm">
+        <span
+          class="text-slate-400"
+          id="toggle-text"
+        >
+          Henüz üye değil misiniz?
+        </span>
+
+        <button
+          type="button"
+          id="toggle-auth-btn"
+          class="text-indigo-400 hover:text-indigo-300 font-medium ml-1 underline"
+        >
+          Giriş Yap
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="dashboard-container"
+    class="hidden min-h-screen flex flex-col"
+  >
+    <header
+      class="bg-slate-950/70 backdrop-blur-md border-b border-slate-800/80 px-4 md:px-6 py-4 sticky top-0 z-50"
+    >
+      <div
+        class="max-w-7xl mx-auto flex items-center justify-between gap-4"
+      >
+        <div class="flex items-center space-x-3">
+          <div
+            class="bg-indigo-600/10 border border-indigo-500/30 p-2 rounded-xl text-indigo-400"
+          >
+            <i class="fa-solid fa-list-check text-xl"></i>
+          </div>
+
+          <span
+            class="text-xl md:text-2xl font-black tracking-wider text-white"
+          >
+            PLANNER<span class="text-indigo-500">PRO</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div
+            class="hidden sm:flex items-center space-x-3 bg-slate-900/70 p-1.5 pr-4 rounded-2xl border border-slate-800"
+          >
+            <div class="relative group">
+              <img
+                id="user-avatar"
+                src="https://ui-avatars.com/api/?name=Planner+Pro&background=4f46e5&color=fff"
+                alt="Profil"
+                class="w-10 h-10 rounded-xl object-cover border-2 border-indigo-500"
+              >
+
+              <label
+                class="absolute inset-0 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer"
+              >
+                <i class="fa-solid fa-camera text-white text-xs"></i>
+
+                <input
+                  type="file"
+                  id="avatar-input"
+                  class="hidden"
+                  accept="image/*"
+                >
+              </label>
+            </div>
+
+            <div>
+              <div
+                class="text-sm font-semibold text-white leading-tight"
+                id="user-display-name"
+              >
+                Kullanıcı
+              </div>
+
+              <div
+                class="text-[10px] text-indigo-400 font-medium uppercase tracking-wider"
+              >
+                Görev Portalı
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="logout-btn"
+            class="text-slate-400 hover:text-red-400 p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800"
+            title="Çıkış"
+          >
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main
+      class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6"
+    >
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+      >
+        <div
+          class="bg-slate-900/50 border border-slate-800 p-4 rounded-2xl flex items-center justify-between"
+        >
+          <div>
+            <p
+              class="text-xs text-slate-400 font-semibold uppercase"
+            >
+              Toplam Görev
+            </p>
+
+            <h4
+              class="text-2xl font-bold text-white mt-1"
+              id="stat-total"
+            >
+              0
+            </h4>
+          </div>
+
+          <div
+            class="text-indigo-400 bg-indigo-600/10 p-3 rounded-xl"
+          >
+            <i class="fa-solid fa-folder-tree text-lg"></i>
+          </div>
+        </div>
+
+        <div
+          class="bg-slate-900/50 border border-slate-800 p-4 rounded-2xl flex items-center justify-between"
+        >
+          <div>
+            <p
+              class="text-xs text-slate-400 font-semibold uppercase"
+            >
+              Yapılıyor
+            </p>
+
+            <h4
+              class="text-2xl font-bold text-amber-400 mt-1"
+              id="stat-progress"
+            >
+              0
+            </h4>
+          </div>
+
+          <div
+            class="text-amber-400 bg-amber-600/10 p-3 rounded-xl"
+          >
+            <i class="fa-solid fa-spinner text-lg"></i>
+          </div>
+        </div>
+
+        <div
+          class="bg-slate-900/50 border border-slate-800 p-4 rounded-2xl flex items-center justify-between"
+        >
+          <div>
+            <p
+              class="text-xs text-slate-400 font-semibold uppercase"
+            >
+              Tamamlanan
+            </p>
+
+            <h4
+              class="text-2xl font-bold text-emerald-400 mt-1"
+              id="stat-completed"
+            >
+              0
+            </h4>
+          </div>
+
+          <div
+            class="text-emerald-400 bg-emerald-600/10 p-3 rounded-xl"
+          >
+            <i class="fa-solid fa-circle-check text-lg"></i>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="toggleModal(true)"
+          class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold p-4 rounded-2xl flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/10"
+        >
+          <i class="fa-solid fa-plus-circle text-lg"></i>
+          <span>Yeni Görev</span>
+        </button>
+      </div>
+
+      <div
+        class="bg-slate-900/50 border border-slate-800 rounded-2xl p-4 space-y-4"
+      >
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            id="active-view-btn"
+            class="view-button active border border-slate-700 bg-slate-950 text-slate-300 rounded-xl px-4 py-2 text-sm"
+          >
+            <i class="fa-solid fa-table-columns mr-2"></i>
+            Kanban
+          </button>
+
+          <button
+            type="button"
+            id="calendar-view-btn"
+            class="view-button border border-slate-700 bg-slate-950 text-slate-300 rounded-xl px-4 py-2 text-sm"
+          >
+            <i class="fa-solid fa-calendar-days mr-2"></i>
+            Takvim
+          </button>
+
+          <button
+            type="button"
+            id="archive-view-btn"
+            class="view-button border border-slate-700 bg-slate-950 text-slate-300 rounded-xl px-4 py-2 text-sm"
+          >
+            <i class="fa-solid fa-box-archive mr-2"></i>
+            Arşiv
+          </button>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3"
+        >
+          <div class="xl:col-span-2 relative">
+            <i
+              class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-500"
+            ></i>
+
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Görevlerde ara... F"
+              class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl pl-10 pr-4 py-3 text-sm focus:border-indigo-500 outline-none"
+            >
+          </div>
+
+          <select
+            id="filter-status"
+            class="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-4 py-3 text-sm outline-none"
+          >
+            <option value="">Tüm Durumlar</option>
+            <option value="Todo">Yapılacak</option>
+            <option value="In_Progress">Yapılıyor</option>
+            <option value="Completed">Tamamlandı</option>
+            <option value="Archived">Arşivlendi</option>
+          </select>
+
+          <select
+            id="filter-priority"
+            class="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-4 py-3 text-sm outline-none"
+          >
+            <option value="">Tüm Öncelikler</option>
+            <option value="Low">Düşük</option>
+            <option value="Medium">Orta</option>
+            <option value="High">Yüksek</option>
+            <option value="Critical">Kritik</option>
+          </select>
+
+          <input
+            type="text"
+            id="filter-tag"
+            placeholder="Etiket filtrele"
+            class="bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm outline-none focus:border-indigo-500"
+          >
+        </div>
+      </div>
+
+            <section id="kanban-view">
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <div class="bg-slate-950/50 border border-slate-800/60 p-4 rounded-2xl flex flex-col min-h-[550px]">
+
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+
+              <div class="flex items-center gap-2">
+
+                <span class="w-3 h-3 rounded-full bg-slate-400"></span>
+
+                <h3 class="font-bold uppercase tracking-wider text-sm text-white">
+                  Yapılacak
+                </h3>
+
+              </div>
+
+              <span id="count-todo"
+                class="bg-slate-900 text-slate-300 px-2 py-1 rounded-lg text-xs">
+                0
+              </span>
+
+            </div>
+
+            <div
+              id="col-todo"
+              class="flex-1 space-y-4 overflow-y-auto"
+              ondragover="allowDrop(event)"
+              ondragleave="dragLeave(event)"
+              ondrop="drop(event,'Todo')">
+            </div>
+
+          </div>
+
+          <div class="bg-slate-950/50 border border-slate-800/60 p-4 rounded-2xl flex flex-col min-h-[550px]">
+
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+
+              <div class="flex items-center gap-2">
+
+                <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
+
+                <h3 class="font-bold uppercase tracking-wider text-sm text-white">
+                  Yapılıyor
+                </h3>
+
+              </div>
+
+              <span
+                id="count-progress"
+                class="bg-yellow-500/10 text-yellow-400 px-2 py-1 rounded-lg text-xs">
+                0
+              </span>
+
+            </div>
+
+            <div
+              id="col-progress"
+              class="flex-1 space-y-4 overflow-y-auto"
+              ondragover="allowDrop(event)"
+              ondragleave="dragLeave(event)"
+              ondrop="drop(event,'In_Progress')">
+            </div>
+
+          </div>
+
+          <div class="bg-slate-950/50 border border-slate-800/60 p-4 rounded-2xl flex flex-col min-h-[550px]">
+
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+
+              <div class="flex items-center gap-2">
+
+                <span class="w-3 h-3 rounded-full bg-green-500"></span>
+
+                <h3 class="font-bold uppercase tracking-wider text-sm text-white">
+                  Tamamlandı
+                </h3>
+
+              </div>
+
+              <span
+                id="count-done"
+                class="bg-green-500/10 text-green-400 px-2 py-1 rounded-lg text-xs">
+                0
+              </span>
+
+            </div>
+
+            <div
+              id="col-done"
+              class="flex-1 space-y-4 overflow-y-auto"
+              ondragover="allowDrop(event)"
+              ondragleave="dragLeave(event)"
+              ondrop="drop(event,'Completed')">
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="flex justify-center items-center gap-3 mt-6">
+
+          <button
+            id="previous-page-btn"
+            class="bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl hover:border-indigo-500">
+            <i class="fa-solid fa-chevron-left mr-2"></i>
+            Önceki
+          </button>
+
+          <span
+            id="page-info"
+            class="text-slate-400 font-semibold">
+            1 / 1
+          </span>
+
+          <button
+            id="next-page-btn"
+            class="bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl hover:border-indigo-500">
+            Sonraki
+            <i class="fa-solid fa-chevron-right ml-2"></i>
+          </button>
+
+        </div>
+
+      </section>
+
+      <section
+        id="calendar-view"
+        class="hidden">
+
+        <div
+          class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+
+          <div id="calendar"></div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+    <div
+    id="todo-modal"
+    class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+  >
+    <div
+      class="bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl relative"
+    >
+      <button
+        type="button"
+        onclick="toggleModal(false)"
+        class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3
+        class="text-xl font-bold text-white mb-6 flex items-center gap-2"
+      >
+        <i class="fa-solid fa-circle-plus text-indigo-500"></i>
+        <span>Gelişmiş Görev Oluştur</span>
+      </h3>
+
+      <form
+        id="todo-form"
+        class="space-y-5 text-sm"
+      >
+        <div>
+          <label
+            class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+          >
+            Görev Başlığı
+          </label>
+
+          <input
+            type="text"
+            id="todo-title"
+            required
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            placeholder="Görev başlığı"
+          >
+        </div>
+
+        <div>
+          <label
+            class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+          >
+            Açıklama
+          </label>
+
+          <textarea
+            id="todo-desc"
+            rows="3"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            placeholder="Görev açıklaması"
+          ></textarea>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-3 gap-4"
+        >
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Öncelik
+            </label>
+
+            <select
+              id="todo-priority"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            >
+              <option value="Low">Düşük</option>
+              <option value="Medium" selected>Orta</option>
+              <option value="High">Yüksek</option>
+              <option value="Critical">Kritik</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Başlangıç Tarihi
+            </label>
+
+            <input
+              type="datetime-local"
+              id="todo-startdate"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            >
+          </div>
+
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Bitiş Tarihi
+            </label>
+
+            <input
+              type="datetime-local"
+              id="todo-duedate"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            >
+          </div>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-3 gap-4"
+        >
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Hatırlatıcı
+            </label>
+
+            <input
+              type="datetime-local"
+              id="todo-reminder"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            >
+          </div>
+
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Klasör
+            </label>
+
+            <input
+              type="text"
+              id="todo-folder"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+              placeholder="Genel"
+            >
+          </div>
+
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Etiketler
+            </label>
+
+            <input
+              type="text"
+              id="todo-tags"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+              placeholder="okul, proje, acil"
+            >
+          </div>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-4"
+        >
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Görev Rengi
+            </label>
+
+            <input
+              type="color"
+              id="todo-color"
+              value="#0d6efd"
+              class="w-full h-12 bg-slate-950 border border-slate-800 rounded-xl p-1"
+            >
+          </div>
+
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Etiket Rengi
+            </label>
+
+            <input
+              type="color"
+              id="todo-tag-color"
+              value="#3498db"
+              class="w-full h-12 bg-slate-950 border border-slate-800 rounded-xl p-1"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label
+            class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+          >
+            Not
+          </label>
+
+          <textarea
+            id="todo-note"
+            rows="3"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            placeholder="Göreve özel not"
+          ></textarea>
+        </div>
+
+        <div>
+          <label
+            class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+          >
+            Bağlantı URL
+          </label>
+
+          <input
+            type="url"
+            id="todo-url"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            placeholder="https://..."
+          >
+        </div>
+
+        <div>
+          <div
+            class="flex justify-between items-center mb-2"
+          >
+            <label
+              class="text-xs text-slate-400 font-semibold uppercase"
+            >
+              Alt Görevler
+            </label>
+
+            <button
+              type="button"
+              id="add-subtask-field-btn"
+              class="text-indigo-400 hover:text-indigo-300 text-xs font-semibold"
+            >
+              <i class="fa-solid fa-plus-circle mr-1"></i>
+              Alan Ekle
+            </button>
+          </div>
+
+          <div
+            id="subtasks-inputs-container"
+            class="space-y-2 max-h-40 overflow-y-auto pr-1"
+          ></div>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-800 pt-5"
+        >
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Sorumlu Hoca
+            </label>
+
+            <input
+              type="text"
+              id="meta-prof"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+              placeholder="Örn: Ahmet Hoca"
+            >
+          </div>
+
+          <div>
+            <label
+              class="block text-xs text-slate-400 mb-1.5 font-semibold uppercase"
+            >
+              Zorluk Derecesi
+            </label>
+
+            <select
+              id="meta-difficulty"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+            >
+              <option value="Kolay">Kolay</option>
+              <option value="Orta" selected>Orta</option>
+              <option value="Zor">Zor</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-3.5 rounded-xl shadow-lg"
+        >
+          Görevi Kaydet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"
+  ></script>
+
+  <script src="app.js"></script>
+
+  <script>
+    let calendarInstance = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const activeButton =
+        document.getElementById("active-view-btn");
+
+      const calendarButton =
+        document.getElementById("calendar-view-btn");
+
+      const archiveButton =
+        document.getElementById("archive-view-btn");
+
+      const kanbanView =
+        document.getElementById("kanban-view");
+
+      const calendarView =
+        document.getElementById("calendar-view");
+
+      const setActiveButton = button => {
+        [
+          activeButton,
+          calendarButton,
+          archiveButton
+        ].forEach(item => {
+          item?.classList.remove("active");
+        });
+
+        button?.classList.add("active");
+      };
+
+      activeButton?.addEventListener(
+        "click",
+        async () => {
+          setActiveButton(activeButton);
+
+          calendarView.classList.add("hidden");
+          kanbanView.classList.remove("hidden");
+
+          await showActiveView();
+        }
+      );
+
+      archiveButton?.addEventListener(
+        "click",
+        async () => {
+          setActiveButton(archiveButton);
+
+          calendarView.classList.add("hidden");
+          kanbanView.classList.remove("hidden");
+
+          await showArchiveView();
+        }
+      );
+
+      calendarButton?.addEventListener(
+        "click",
+        async () => {
+          setActiveButton(calendarButton);
+
+          kanbanView.classList.add("hidden");
+          calendarView.classList.remove("hidden");
+
+          const events =
+            await loadCalendarEvents();
+
+          const calendarElement =
+            document.getElementById("calendar");
+
+          if (!calendarInstance) {
+            calendarInstance =
+              new FullCalendar.Calendar(
+                calendarElement,
+                {
+                  initialView: "dayGridMonth",
+                  locale: "tr",
+                  height: "auto",
+
+                  headerToolbar: {
+                    left: "prev,next today",
+                    center: "title",
+                    right:
+                      "dayGridMonth,timeGridWeek,listWeek"
+                  },
+
+                  buttonText: {
+                    today: "Bugün",
+                    month: "Ay",
+                    week: "Hafta",
+                    list: "Liste"
+                  },
+
+                  eventClick: info => {
+                    openTodoDetails(
+                      info.event.id
+                    );
+                  },
+
+                  events
+                }
+              );
+
+            calendarInstance.render();
+          } else {
+            calendarInstance.removeAllEvents();
+
+            events.forEach(event => {
+              calendarInstance.addEvent(event);
+            });
+
+            calendarInstance.updateSize();
+          }
+        }
+      );
+    });
+  </script>
+</body>
+</html>
